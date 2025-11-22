@@ -1,0 +1,23 @@
+
+# Model Performance Report: linear_regression
+Generated on: 2025-11-22 15:31:30
+
+## Overall Performance
+- R² Score: 0.761
+- Mean Absolute Error: 1.689 hours
+- Root Mean Squared Error: 2.096 hours
+
+## Error Analysis
+- Under-prediction: 48.2%
+- Over-prediction: 51.8%
+- Maximum Absolute Error: 6.804 hours
+
+## Prediction Accuracy
+- Predictions within 1 hour: 35.8%
+- Predictions within 3 hours: 48.8%
+- Predictions within 6 hours: 15.0%
+
+## Model Reliability
+- The model explains 76.1% of variance in shipment delays
+- Average prediction error: 1.689 hours
+- Suitable for operational decision-making: Yes

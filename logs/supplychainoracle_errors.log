@@ -1,0 +1,3 @@
+2025-11-22 15:19:45 - SupplyChainOracle - ERROR - [feature_engineering.py:87] - Error creating advanced features: 'visibility'
+2025-11-22 15:30:06 - SupplyChainOracle - ERROR - [app.py:35] - Failed to initialize Oracle: 'base_url'
+2025-11-22 15:30:06 - SupplyChainOracle - ERROR - [app.py:249] - Failed to initialize system. Exiting.

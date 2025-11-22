@@ -1,0 +1,40 @@
+{
+  "basic_metrics": {
+    "mean_absolute_error": 1.689,
+    "mean_squared_error": 4.395,
+    "root_mean_squared_error": 2.096,
+    "r2_score": 0.761,
+    "mean_absolute_percentage_error": 32.66,
+    "explained_variance": 0.757
+  },
+  "error_analysis": {
+    "mean_error": 0.003,
+    "std_error": 2.096,
+    "max_absolute_error": 6.804,
+    "error_skewness": -0.062,
+    "error_kurtosis": -0.153,
+    "percent_under_predicted": 48.2,
+    "percent_over_predicted": 51.8,
+    "error_ranges": {
+      "0-1_hours": 35.8,
+      "1-3_hours": 48.8,
+      "3-6_hours": 15.0,
+      "6+_hours": 0.4
+    }
+  },
+  "prediction_distribution": {
+    "actual_stats": {
+      "mean": 8.664,
+      "std": 4.286,
+      "min": 0.0,
+      "max": 19.475
+    },
+    "predicted_stats": {
+      "mean": 8.667,
+      "std": 3.728,
+      "min": -0.11,
+      "max": 17.388
+    },
+    "correlation": 0.872
+  }
+}

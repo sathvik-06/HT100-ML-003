@@ -1,0 +1,16 @@
+apis:
+  openweathermap:
+    key: "demo_key"
+    base_url: "https://api.openweathermap.org/data/2.5"
+
+models:
+  delay_prediction:
+    features: ["wind_speed", "wave_height"]
+    model_path: "data/models/delay_predictor.pkl"
+
+app:
+  port: 5000
+  debug: true
+
+routes:
+  default_speed: 20

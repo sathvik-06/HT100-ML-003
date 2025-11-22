@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supply Chain Oracle - Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4rem 0;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        .risk-low { border-left: 4px solid #28a745; }
+        .risk-medium { border-left: 4px solid #ffc107; }
+        .risk-high { border-left: 4px solid #fd7e14; }
+        .risk-critical { border-left: 4px solid #dc3545; }
+        .nav-link.active {
+            font-weight: bold;
+            border-bottom: 3px solid #667eea;
+        }
+        .demo-route {
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        .demo-route:hover {
+            background-color: #f8f9fa;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-ship me-2"></i>
+                Supply Chain Oracle
+            </a>
+            <div class="navbar-nav">
+                <a class="nav-link active" href="/">Dashboard</a>
+                <a class="nav-link" href="/prediction">Prediction</a>
+                <a class="nav-link" href="/routes">Route Analysis</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container text-center">
+            <h1 class="display-4 mb-4">
+                <i class="fas fa-brain me-3"></i>
+                Shipment Delay Predictor
+            </h1>
+            <p class="lead mb-4">
+                AI-powered predictions for maritime shipping delays. Avoid costly disruptions with real-time weather analysis and route optimization.
+            </p>
+            <a href="/prediction" class="btn btn-light btn-lg">
+                <i class="fas fa-rocket me-2"></i>
+                Start Predicting
+            </a>
+        </div>
+    </section>
+
+    <!-- Main Dashboard -->
+    <div class="container">
+        <!-- System Status -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <h5 class="card-title">
+                                    <i class="fas fa-server me-2"></i>
+                                    System Status
+                                </h5>
+                                <p class="card-text" id="systemStatus">Checking system status...</p>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <div class="spinner-border text-primary" role="status" id="statusSpinner">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <span class="badge bg-success d-none" id="statusBadge">Operational</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row mb-4">
+            <div class="col-md-4 mb-3">
+                <div class="card stat-card text-center">
+                    <div class="card-body">
+                        <i class="fas fa-bolt fa-3x text-primary mb-3"></i>
+                        <h5>Quick Prediction</h5>
+                        <p>Get instant delay predictions for your shipping routes</p>
+                        <a href="/prediction" class="btn btn-primary">Predict Now</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card stat-card text-center">
+                    <div class="card-body">
+                        <i class="fas fa-route fa-3x text-success mb-3"></i>
+                        <h5>Route Optimization</h5>
+                        <p>Find the best routes avoiding bad weather</p>
+                        <a href="/routes" class="btn btn-success">Optimize Routes</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card stat-card text-center">
+                    <div class="card-body">
+                        <i class="fas fa-chart-line fa-3x text-info mb-3"></i>
+                        <h5>Demo Analysis</h5>
+                        <p>See the system in action with sample routes</p>
+                        <button class="btn btn-info" onclick="runDemo()">Run Demo</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Demo Results -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card stat-card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-play-circle me-2"></i>
+                            Quick Demo Routes
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row" id="demoRoutes">
+                            <!-- Demo routes will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <h5 class="card-title">Risk Distribution</h5>
+                        <div id="riskChart"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <h5 class="card-title">Recent Predictions</h5>
+                        <div id="recentChart"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-light mt-5 py-4">
+        <div class="container text-center">
+            <p>&copy; 2024 Supply Chain Oracle. AI-powered maritime logistics.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Check system status
+        async function checkSystemStatus() {
+            try {
+                const response = await fetch('/api/system/status');
+                const data = await response.json();
+                
+                document.getElementById('statusSpinner').classList.add('d-none');
+                document.getElementById('statusBadge').classList.remove('d-none');
+                document.getElementById('systemStatus').textContent = 
+                    `System is ${data.status}. Model ${data.model_loaded ? 'loaded' : 'not loaded'}.`;
+                    
+            } catch (error) {
+                document.getElementById('systemStatus').textContent = 'System status check failed';
+                document.getElementById('statusSpinner').classList.add('d-none');
+            }
+        }
+
+        // Load demo routes
+        async function loadDemoRoutes() {
+            const demoRoutes = [
+                { start: 'SIN', end: 'SHA', name: 'Singapore to Shanghai' },
+                { start: 'RTM', end: 'DXB', name: 'Rotterdam to Dubai' },
+                { start: 'LAX', end: 'JKT', name: 'Los Angeles to Jakarta' }
+            ];
+            
+            const container = document.getElementById('demoRoutes');
+            container.innerHTML = '';
+            
+            demoRoutes.forEach(route => {
+                const col = document.createElement('div');
+                col.className = 'col-md-4 mb-3';
+                col.innerHTML = `
+                    <div class="card demo-route" onclick="predictRoute('${route.start}', '${route.end}')">
+                        <div class="card-body text-center">
+                            <h6>${route.name}</h6>
+                            <small class="text-muted">${route.start} → ${route.end}</small>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(col);
+            });
+        }
+
+        // Run prediction for a route
+        async function predictRoute(startPort, endPort) {
+            window.location.href = `/prediction?start=${startPort}&end=${endPort}`;
+        }
+
+        // Run demo
+        async function runDemo() {
+            try {
+                const response = await fetch('/api/demo');
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Demo completed successfully! Check the prediction page for results.');
+                    window.location.href = '/prediction';
+                } else {
+                    alert('Demo failed: ' + data.error);
+                }
+            } catch (error) {
+                alert('Demo request failed: ' + error.message);
+            }
+        }
+
+        // Initialize dashboard charts
+        function initializeCharts() {
+            // Risk distribution chart
+            const riskData = [{
+                values: [65, 20, 10, 5],
+                labels: ['Low Risk', 'Medium Risk', 'High Risk', 'Critical Risk'],
+                type: 'pie',
+                marker: {
+                    colors: ['#28a745', '#ffc107', '#fd7e14', '#dc3545']
+                }
+            }];
+            
+            const riskLayout = {
+                height: 250,
+                showlegend: true,
+                legend: {
+                    orientation: 'h'
+                }
+            };
+            
+            Plotly.newPlot('riskChart', riskData, riskLayout);
+            
+            // Recent predictions chart
+            const recentData = [{
+                x: ['SIN-SHA', 'RTM-DXB', 'LAX-JKT', 'HKG-SYD', 'NYC-LON'],
+                y: [2.5, 8.2, 1.8, 12.5, 4.3],
+                type: 'bar',
+                marker: {
+                    color: ['#28a745', '#fd7e14', '#28a745', '#dc3545', '#ffc107']
+                }
+            }];
+            
+            const recentLayout = {
+                title: 'Delay Hours',
+                height: 250,
+                xaxis: { title: 'Route' },
+                yaxis: { title: 'Hours' }
+            };
+            
+            Plotly.newPlot('recentChart', recentData, recentLayout);
+        }
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            checkSystemStatus();
+            loadDemoRoutes();
+            initializeCharts();
+            
+            // Refresh status every 30 seconds
+            setInterval(checkSystemStatus, 30000);
+        });
+    </script>
+</body>
+</html>

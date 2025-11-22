@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delay Prediction - Supply Chain Oracle</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        .prediction-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        .risk-badge {
+            font-size: 0.9em;
+            padding: 0.5em 1em;
+        }
+        .route-visualization {
+            height: 500px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .delay-bar {
+            height: 20px;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #28a745, #ffc107, #fd7e14, #dc3545);
+        }
+        .loading-spinner {
+            display: none;
+        }
+        .result-section {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-ship me-2"></i>
+                Supply Chain Oracle
+            </a>
+            <div class="navbar-nav">
+                <a class="nav-link" href="/">Dashboard</a>
+                <a class="nav-link active" href="/prediction">Prediction</a>
+                <a class="nav-link" href="/routes">Route Analysis</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Prediction Form -->
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-12">
+                <div class="card prediction-card">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">
+                            <i class="fas fa-bolt me-2"></i>
+                            Shipment Delay Prediction
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <form id="predictionForm">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="startPort" class="form-label">Start Port</label>
+                                        <select class="form-select" id="startPort" required>
+                                            <option value="">Select start port...</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="endPort" class="form-label">End Port</label>
+                                        <select class="form-select" id="endPort" required>
+                                            <option value="">Select end port...</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="shipSpeed" class="form-label">Ship Speed (knots)</label>
+                                        <input type="number" class="form-control" id="shipSpeed" 
+                                               value="20" min="5" max="30" step="1" required>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-calculator me-2"></i>
+                                    Predict Delays
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary btn-lg ms-2" onclick="optimizeRoute()">
+                                    <i class="fas fa-route me-2"></i>
+                                    Optimize Route
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Spinner -->
+        <div class="text-center loading-spinner" id="loadingSpinner">
+            <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2">Analyzing route and weather conditions...</p>
+        </div>
+
+        <!-- Results Section -->
+        <div class="result-section" id="resultsSection">
+            <!-- Route Summary -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card prediction-card">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-chart-bar me-2"></i>
+                                Route Summary
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row" id="routeSummary">
+                                <!-- Summary will be populated here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visualizations -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card prediction-card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Route Map</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="routeMap" class="route-visualization">
+                                <!-- Map will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card prediction-card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Delay Analysis</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="delayChart" class="route-visualization">
+                                <!-- Chart will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Predictions -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card prediction-card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Detailed Predictions</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped" id="predictionsTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Point</th>
+                                            <th>Location</th>
+                                            <th>Predicted Delay</th>
+                                            <th>Risk Level</th>
+                                            <th>Confidence</th>
+                                            <th>Explanation</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Predictions will be populated here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-light mt-5 py-4">
+        <div class="container text-center">
+            <p>&copy; 2024 Supply Chain Oracle. AI-powered maritime logistics.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentPredictionData = null;
+
+        // Load available ports
+        async function loadPorts() {
+            try {
+                const response = await fetch('/api/ports');
+                const data = await response.json();
+                
+                if (data.success) {
+                    const startSelect = document.getElementById('startPort');
+                    const endSelect = document.getElementById('endPort');
+                    
+                    // Clear existing options
+                    startSelect.innerHTML = '<option value="">Select start port...</option>';
+                    endSelect.innerHTML = '<option value="">Select end port...</option>';
+                    
+                    // Add port options
+                    for (const [code, info] of Object.entries(data.ports)) {
+                        const optionText = `${code} - ${info.name}, ${info.country}`;
+                        
+                        const startOption = new Option(optionText, code);
+                        const endOption = new Option(optionText, code);
+                        
+                        startSelect.add(startOption);
+                        endSelect.add(endOption);
+                    }
+                    
+                    // Check for URL parameters
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const startParam = urlParams.get('start');
+                    const endParam = urlParams.get('end');
+                    
+                    if (startParam && endParam) {
+                        startSelect.value = startParam;
+                        endSelect.value = endParam;
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to load ports:', error);
+            }
+        }
+
+        // Handle form submission
+        document.getElementById('predictionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const startPort = document.getElementById('startPort').value;
+            const endPort = document.getElementById('endPort').value;
+            const shipSpeed = document.getElementById('shipSpeed').value;
+            
+            if (!startPort || !endPort) {
+                alert('Please select both start and end ports.');
+                return;
+            }
+            
+            await predictDelays(startPort, endPort, shipSpeed);
+        });
+
+        // Predict delays
+        async function predictDelays(startPort, endPort, shipSpeed) {
+            try {
+                // Show loading spinner
+                document.getElementById('loadingSpinner').style.display = 'block';
+                document.getElementById('resultsSection').style.display = 'none';
+                
+                const response = await fetch('/api/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        start_port: startPort,
+                        end_port: endPort,
+                        ship_speed: parseFloat(shipSpeed)
+                    })
+                });
+                
+                const data = await response.json();
+                
+                // Hide loading spinner
+                document.getElementById('loadingSpinner').style.display = 'none';
+                
+                if (data.success) {
+                    currentPredictionData = data;
+                    displayResults(data);
+                } else {
+                    alert('Prediction failed: ' + data.error);
+                }
+                
+            } catch (error) {
+                document.getElementById('loadingSpinner').style.display = 'none';
+                alert('Prediction request failed: ' + error.message);
+            }
+        }
+
+        // Optimize route
+        async function optimizeRoute() {
+            if (!currentPredictionData) {
+                alert('Please run a prediction first.');
+                return;
+            }
+            
+            const startPort = document.getElementById('startPort').value;
+            const endPort = document.getElementById('endPort').value;
+            const shipSpeed = document.getElementById('shipSpeed').value;
+            
+            try {
+                document.getElementById('loadingSpinner').style.display = 'block';
+                
+                const response = await fetch('/api/optimize', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        start_port: startPort,
+                        end_port: endPort,
+                        ship_speed: parseFloat(shipSpeed)
+                    })
+                });
+                
+                const data = await response.json();
+                document.getElementById('loadingSpinner').style.display = 'none';
+                
+                if (data.success) {
+                    alert(`Route optimization complete! Improvement: ${data.optimization_improvement.toFixed(2)} hours saved.`);
+                    // You could display the optimized route here
+                } else {
+                    alert('Optimization failed: ' + data.error);
+                }
+                
+            } catch (error) {
+                document.getElementById('loadingSpinner').style.display = 'none';
+                alert('Optimization request failed: ' + error.message);
+            }
+        }
+
+        // Display results
+        function displayResults(data) {
+            // Show results section
+            document.getElementById('resultsSection').style.display = 'block';
+            
+            // Update route summary
+            displayRouteSummary(data.route_summary, data.route_info);
+            
+            // Load visualizations
+            loadVisualizations(data.visualizations);
+            
+            // Display detailed predictions
+            displayDetailedPredictions(data.predictions);
+        }
+
+        // Display route summary
+        function displayRouteSummary(summary, routeInfo) {
+            const summaryDiv = document.getElementById('routeSummary');
+            
+            const riskBadgeClass = {
+                'low': 'bg-success',
+                'medium': 'bg-warning',
+                'high': 'bg-danger',
+                'critical': 'bg-dark'
+            };
+            
+            summaryDiv.innerHTML = `
+                <div class="col-md-3 text-center">
+                    <h3>${summary.total_predicted_delay}</h3>
+                    <p class="text-muted">Total Delay (hours)</p>
+                </div>
+                <div class="col-md-3 text-center">
+                    <span class="badge ${riskBadgeClass[summary.max_risk_level]} risk-badge">
+                        ${summary.max_risk_level.toUpperCase()}
+                    </span>
+                    <p class="text-muted mt-2">Max Risk Level</p>
+                </div>
+                <div class="col-md-3 text-center">
+                    <h3>${summary.critical_points}</h3>
+                    <p class="text-muted">Critical Points</p>
+                </div>
+                <div class="col-md-3 text-center">
+                    <span class="badge ${summary.route_viability === 'high' ? 'bg-success' : summary.route_viability === 'medium' ? 'bg-warning' : 'bg-danger'} risk-badge">
+                        ${summary.route_viability.toUpperCase()} VIABILITY
+                    </span>
+                    <p class="text-muted mt-2">Route Viability</p>
+                </div>
+            `;
+        }
+
+        // Load visualizations
+        function loadVisualizations(visualizations) {
+            // Load route map
+            if (visualizations.map_path) {
+                fetch(`/api/visualization/${visualizations.map_path.split('/').pop()}`)
+                    .then(response => response.text())
+                    .then(html => {
+                        document.getElementById('routeMap').innerHTML = html;
+                    })
+                    .catch(error => {
+                        console.error('Failed to load map:', error);
+                        document.getElementById('routeMap').innerHTML = '<p>Map visualization failed to load.</p>';
+                    });
+            }
+            
+            // Load delay chart
+            if (visualizations.chart_path) {
+                fetch(`/api/visualization/${visualizations.chart_path.split('/').pop()}`)
+                    .then(response => response.text())
+                    .then(html => {
+                        document.getElementById('delayChart').innerHTML = html;
+                    })
+                    .catch(error => {
+                        console.error('Failed to load chart:', error);
+                        document.getElementById('delayChart').innerHTML = '<p>Chart visualization failed to load.</p>';
+                    });
+            }
+        }
+
+        // Display detailed predictions
+        function displayDetailedPredictions(predictions) {
+            const tbody = document.querySelector('#predictionsTable tbody');
+            tbody.innerHTML = '';
+            
+            predictions.forEach(pred => {
+                const riskBadgeClass = {
+                    'low': 'bg-success',
+                    'medium': 'bg-warning',
+                    'high': 'bg-danger',
+                    'critical': 'bg-dark'
+                };
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${pred.point_id + 1}</td>
+                    <td>${pred.latitude.toFixed(4)}, ${pred.longitude.toFixed(4)}</td>
+                    <td>${pred.predicted_delay_hours}h</td>
+                    <td>
+                        <span class="badge ${riskBadgeClass[pred.risk_level]}">
+                            ${pred.risk_level.toUpperCase()}
+                        </span>
+                    </td>
+                    <td>${(pred.confidence_score * 100).toFixed(1)}%</td>
+                    <td>
+                        <small>
+                            ${generateExplanation(pred)}
+                        </small>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Generate explanation for prediction
+        function generateExplanation(prediction) {
+            const weather = prediction.weather_conditions || {};
+            let explanation = [];
+            
+            if (weather.wind_speed > 15) {
+                explanation.push(`High winds (${weather.wind_speed} m/s)`);
+            }
+            if (weather.wave_height > 2.5) {
+                explanation.push(`Large waves (${weather.wave_height}m)`);
+            }
+            if (weather.visibility < 5) {
+                explanation.push(`Poor visibility (${weather.visibility}km)`);
+            }
+            
+            if (explanation.length === 0) {
+                return 'Favorable conditions';
+            }
+            
+            return explanation.join(', ');
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            loadPorts();
+            
+            // If URL parameters exist, auto-run prediction
+            const urlParams = new URLSearchParams(window.location.search);
+            const startParam = urlParams.get('start');
+            const endParam = urlParams.get('end');
+            
+            if (startParam && endParam) {
+                // Small delay to ensure ports are loaded
+                setTimeout(() => {
+                    document.getElementById('predictionForm').dispatchEvent(new Event('submit'));
+                }, 500);
+            }
+        });
+    </script>
+</body>
+</html>

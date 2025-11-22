@@ -1,0 +1,37 @@
+2025-11-22 15:19:45 - SupplyChainOracle - ERROR - [feature_engineering.py:87] - Error creating advanced features: 'visibility'
+2025-11-22 15:30:06 - SupplyChainOracle - ERROR - [app.py:35] - Failed to initialize Oracle: 'base_url'
+2025-11-22 15:30:06 - SupplyChainOracle - ERROR - [app.py:249] - Failed to initialize system. Exiting.
+2025-11-22 15:31:28 - SupplyChainOracle - INFO - [main.py:34] - Supply Chain Oracle initialized
+2025-11-22 15:31:28 - SupplyChainOracle - INFO - [app.py:28] - Training model for first-time use...
+2025-11-22 15:31:28 - SupplyChainOracle - INFO - [main.py:39] - Starting model training...
+2025-11-22 15:31:28 - SupplyChainOracle - INFO - [model_training.py:287] - Created synthetic training data: (1000, 7)
+2025-11-22 15:31:28 - SupplyChainOracle - INFO - [model_training.py:33] - Training data: (800, 7), Test data: (200, 7)
+2025-11-22 15:31:28 - SupplyChainOracle - INFO - [model_training.py:56] - Training random_forest...
+2025-11-22 15:31:28 - SupplyChainOracle - INFO - [model_training.py:75] - random_forest - Train R²: 0.955, Test R²: 0.762, MAE: 1.68h, RMSE: 2.07h
+2025-11-22 15:31:28 - SupplyChainOracle - INFO - [model_training.py:56] - Training gradient_boosting...
+2025-11-22 15:31:28 - SupplyChainOracle - INFO - [model_training.py:75] - gradient_boosting - Train R²: 0.987, Test R²: 0.741, MAE: 1.74h, RMSE: 2.16h
+2025-11-22 15:31:28 - SupplyChainOracle - INFO - [model_training.py:56] - Training linear_regression...
+2025-11-22 15:31:29 - SupplyChainOracle - INFO - [model_training.py:75] - linear_regression - Train R²: 0.759, Test R²: 0.766, MAE: 1.66h, RMSE: 2.05h
+2025-11-22 15:31:29 - SupplyChainOracle - INFO - [model_training.py:56] - Training svr...
+2025-11-22 15:31:29 - SupplyChainOracle - INFO - [model_training.py:75] - svr - Train R²: 0.051, Test R²: 0.005, MAE: 3.53h, RMSE: 4.23h
+2025-11-22 15:31:29 - SupplyChainOracle - INFO - [model_training.py:94] - Best model: linear_regression with R²: 0.766
+2025-11-22 15:31:29 - SupplyChainOracle - WARNING - [model_training.py:146] - No parameter grid defined for linear_regression
+2025-11-22 15:31:29 - SupplyChainOracle - INFO - [model_training.py:183] - Cross-validation R² scores: [0.78272111 0.72267727 0.75499285 0.73166348 0.78143154]
+2025-11-22 15:31:29 - SupplyChainOracle - INFO - [model_training.py:184] - Mean CV R²: 0.755 (+/- 0.049)
+2025-11-22 15:31:29 - SupplyChainOracle - WARNING - [model_training.py:242] - No feature importance data available
+2025-11-22 15:31:29 - SupplyChainOracle - INFO - [model_evaluation.py:69] - Model metrics - R²: 0.761, MAE: 1.69h, RMSE: 2.10h
+2025-11-22 15:31:29 - SupplyChainOracle - INFO - [model_evaluation.py:204] - Evaluation report saved to data/models/evaluation_report_20251122_153129.json
+2025-11-22 15:31:30 - SupplyChainOracle - INFO - [model_evaluation.py:185] - Evaluation plots saved to data/models/plots\model_evaluation_20251122_153129.png
+2025-11-22 15:31:30 - SupplyChainOracle - INFO - [model_evaluation.py:42] - Comprehensive model evaluation completed
+2025-11-22 15:31:30 - SupplyChainOracle - INFO - [model_training.py:211] - Model saved to data/models/delay_predictor.pkl
+2025-11-22 15:31:30 - SupplyChainOracle - INFO - [model_evaluation.py:270] - Performance report saved to data/models/performance_report_linear_regression_20251122.txt
+2025-11-22 15:31:30 - SupplyChainOracle - INFO - [main.py:80] - Model training completed successfully
+2025-11-22 15:31:30 - SupplyChainOracle - INFO - [model_training.py:231] - Model loaded from data/models/delay_predictor.pkl
+2025-11-22 15:31:30 - SupplyChainOracle - INFO - [prediction_engine.py:27] - Prediction model loaded successfully
+2025-11-22 15:31:30 - SupplyChainOracle - INFO - [app.py:32] - Supply Chain Oracle initialized successfully
+2025-11-22 15:31:30 - SupplyChainOracle - INFO - [app.py:241] - Starting Flask application...
+2025-11-22 15:31:34 - SupplyChainOracle - INFO - [main.py:34] - Supply Chain Oracle initialized
+2025-11-22 15:31:34 - SupplyChainOracle - INFO - [model_training.py:231] - Model loaded from data/models/delay_predictor.pkl
+2025-11-22 15:31:34 - SupplyChainOracle - INFO - [prediction_engine.py:27] - Prediction model loaded successfully
+2025-11-22 15:31:34 - SupplyChainOracle - INFO - [app.py:32] - Supply Chain Oracle initialized successfully
+2025-11-22 15:31:34 - SupplyChainOracle - INFO - [app.py:241] - Starting Flask application...
